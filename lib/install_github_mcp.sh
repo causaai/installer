@@ -4,7 +4,7 @@
 # GitHub MCP Server — Installation Functions
 #
 # Deploys the official github/github-mcp-server (HTTP mode) from
-# manifests/github_mcp/deployment.yaml.
+# manifests/github_mcp/deployment.yaml. Cluster-internal only: no OpenShift Route.
 #
 # The server stores no GitHub token. Each caller sends its own token in the
 # Authorization header, so the installer creates no Secret for it.
@@ -34,11 +34,6 @@ _github_mcp_image_unset() {
 # _github_mcp_manifest — returns the manifest path
 _github_mcp_manifest() {
     echo "${SCRIPT_DIR}/manifests/github_mcp/deployment.yaml"
-}
-
-# _github_mcp_route_manifest — returns the OpenShift Route manifest path
-_github_mcp_route_manifest() {
-    echo "${SCRIPT_DIR}/manifests/openshift/github-mcp-route.yaml"
 }
 
 ################################################################################
@@ -73,17 +68,10 @@ install_github_mcp() {
 
     wait_for_deployment "github-mcp-server" "${INSTALL_NAMESPACE}" "${MCP_DEPLOY_TIMEOUT}" || return 1
 
-    # On OpenShift, also apply the Route so the MCP server is externally reachable.
-    if _is_openshift_target; then
-        if ! apply_manifest "$(_github_mcp_route_manifest)" "${INSTALL_NAMESPACE}"; then
-            log_error "Failed to apply GitHub MCP Server Route — rolling back deployment"
-            delete_manifest "${manifest}" "${INSTALL_NAMESPACE}"
-            return 1
-        fi
-        write_to_log_file "INFO" "OpenShift Route applied — access via https://<cluster-ingress>/mcp"
-    else
-        write_to_log_file "INFO" "In-cluster URL: http://github-mcp-server.${INSTALL_NAMESPACE}.svc:8082/mcp"
-    fi
+    # No OpenShift Route on purpose: callers send their own GitHub token in the
+    # Authorization header, and an edge-terminated Route would carry it over plain
+    # HTTP between the router and the pod. The server is reached in-cluster only.
+    write_to_log_file "INFO" "In-cluster URL: http://github-mcp-server.${INSTALL_NAMESPACE}.svc:8082/mcp"
 
     write_to_log_file "SUCCESS" "GitHub MCP Server installed"
     return 0
@@ -103,10 +91,6 @@ uninstall_github_mcp() {
     # Always attempt deletion; delete_manifest uses --ignore-not-found=true so
     # this is safe even when the component was never deployed.
     delete_manifest "$(_github_mcp_manifest)" "${INSTALL_NAMESPACE}"
-
-    if _is_openshift_target; then
-        delete_manifest "$(_github_mcp_route_manifest)" "${INSTALL_NAMESPACE}"
-    fi
 
     write_to_log_file "SUCCESS" "GitHub MCP Server uninstalled"
     return 0

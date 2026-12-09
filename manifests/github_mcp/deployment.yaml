@@ -12,6 +12,10 @@
 # Callers can narrow what a token may do per request with the optional headers
 # X-MCP-Toolsets, X-MCP-Tools, X-MCP-Exclude-Tools and X-MCP-Readonly.
 #
+# Not exposed outside the cluster: there is deliberately no OpenShift Route. The caller's
+# token travels in each request, and an edge-terminated Route would send it over plain
+# HTTP between the router and this pod. Callers use http://github-mcp-server:8082/mcp.
+#
 # Probe path: every path except /.well-known/oauth-protected-resource returns
 # 401 without a token, so that path is used for readiness and liveness.
 apiVersion: apps/v1
