@@ -54,6 +54,16 @@
           "arguments": { "pod_name": "${podName}", "namespace": "${namespace}", "baseUrl": "${metadata.metricsBaseUrl}" }
         }
       ]
+    },
+    "github": {
+      "type": "streamable-http",
+      "url": "http://github-mcp-server:8082/mcp",
+      "headers": {},
+      "optional": true,
+      "alwaysAllow": ["issue_read", "issue_write", "add_issue_comment", "search_issues", "get_file_contents", "list_branches", "create_branch", "create_or_update_file", "push_files", "create_pull_request", "list_pull_requests", "pull_request_read"],
+      "healthCheck": { "url": "http://github-mcp-server:8082/.well-known/oauth-protected-resource", "timeoutMs": 5000 },
+      "timeoutMs": 15000,
+      "description": "GitHub MCP — create and update issues, read source code, create branches and pull requests. Callers must send their own GitHub token in the Authorization header"
     }
   }
 }
