@@ -66,7 +66,11 @@ install_github_mcp() {
         return 1
     fi
 
-    wait_for_deployment "github-mcp-server" "${INSTALL_NAMESPACE}" "${MCP_DEPLOY_TIMEOUT}" || return 1
+    if ! wait_for_deployment "github-mcp-server" "${INSTALL_NAMESPACE}" "${MCP_DEPLOY_TIMEOUT}"; then
+        log_error "GitHub MCP Server readiness check failed; rolling back resources"
+        delete_manifest "${manifest}" "${INSTALL_NAMESPACE}"
+        return 1
+    fi
 
     # No OpenShift Route on purpose: callers send their own GitHub token in the
     # Authorization header, and an edge-terminated Route would carry it over plain
