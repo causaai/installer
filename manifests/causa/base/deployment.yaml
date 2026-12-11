@@ -49,6 +49,10 @@ spec:
         - secretRef:
             name: causa-db-secrets
             optional: false
+        # API tokens (GITHUB_TOKEN for the GitHub MCP server) — see secret-tokens.yaml
+        - secretRef:
+            name: causa-tokens-secrets
+            optional: true
         resources:
           requests:
             cpu: 250m
