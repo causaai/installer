@@ -66,14 +66,18 @@ spec:
                 )
               ) > 0.80
             )
-            * on(namespace, pod) group_left(label_repository_url)
+            * on(namespace, pod) group_left()
             kube_pod_labels{
               namespace="PLACEHOLDER_NAMESPACE",
               label_causa_ai_monitoring="true"
             }
+            * on(namespace, pod) group_left(annotation_repository_url)
+            kube_pod_annotations{
+              namespace="PLACEHOLDER_NAMESPACE"
+            }
           labels:
             severity: warning
-            repository_url: "{{ $labels.label_repository_url }}"
+            repository_url: "{{ $labels.annotation_repository_url }}"
           annotations:
             summary: "High memory usage in pod {{ $labels.pod }} ({{ $value | humanizePercentage }})"
             description: >-
@@ -98,14 +102,18 @@ spec:
                 namespace="PLACEHOLDER_NAMESPACE"
               } == 1
             )
-            * on(namespace, pod) group_left(label_repository_url)
+            * on(namespace, pod) group_left()
             kube_pod_labels{
               namespace="PLACEHOLDER_NAMESPACE",
               label_causa_ai_monitoring="true"
             }
+            * on(namespace, pod) group_left(annotation_repository_url)
+            kube_pod_annotations{
+              namespace="PLACEHOLDER_NAMESPACE"
+            }
           labels:
             severity: critical
-            repository_url: "{{ $labels.label_repository_url }}"
+            repository_url: "{{ $labels.annotation_repository_url }}"
           annotations:
             summary: "Container OOMKilled: {{ $labels.container }} in pod {{ $labels.pod }}"
             description: >-
@@ -129,15 +137,19 @@ spec:
                 }[10m]
               ) > 2
             )
-            * on(namespace, pod) group_left(label_repository_url)
+            * on(namespace, pod) group_left()
             kube_pod_labels{
               namespace="PLACEHOLDER_NAMESPACE",
               label_causa_ai_monitoring="true"
             }
+            * on(namespace, pod) group_left(annotation_repository_url)
+            kube_pod_annotations{
+              namespace="PLACEHOLDER_NAMESPACE"
+            }
           for: 0m
           labels:
             severity: critical
-            repository_url: "{{ $labels.label_repository_url }}"
+            repository_url: "{{ $labels.annotation_repository_url }}"
           annotations:
             summary: "CrashLoopBackOff: pod {{ $labels.pod }} restarted {{ $value | humanize }} times in 10m"
             description: >-
@@ -170,15 +182,19 @@ spec:
                 )
               ) > 0.5
             )
-            * on(namespace, pod) group_left(label_repository_url)
+            * on(namespace, pod) group_left()
             kube_pod_labels{
               namespace="PLACEHOLDER_NAMESPACE",
               label_causa_ai_monitoring="true"
             }
+            * on(namespace, pod) group_left(annotation_repository_url)
+            kube_pod_annotations{
+              namespace="PLACEHOLDER_NAMESPACE"
+            }
           for: 2m
           labels:
             severity: warning
-            repository_url: "{{ $labels.label_repository_url }}"
+            repository_url: "{{ $labels.annotation_repository_url }}"
           annotations:
             summary: "CPU throttling {{ $value | humanizePercentage }} on container {{ $labels.container }} in pod {{ $labels.pod }}"
             description: >-
@@ -203,14 +219,18 @@ spec:
                 }[30m]
               ) > 5
             )
-            * on(namespace, pod) group_left(label_repository_url)
+            * on(namespace, pod) group_left()
             kube_pod_labels{
               namespace="PLACEHOLDER_NAMESPACE",
               label_causa_ai_monitoring="true"
             }
+            * on(namespace, pod) group_left(annotation_repository_url)
+            kube_pod_annotations{
+              namespace="PLACEHOLDER_NAMESPACE"
+            }
           labels:
             severity: warning
-            repository_url: "{{ $labels.label_repository_url }}"
+            repository_url: "{{ $labels.annotation_repository_url }}"
           annotations:
             summary: "Frequent restarts: pod {{ $labels.pod }} restarted {{ $value | humanize }} times in 30m"
             description: >-
