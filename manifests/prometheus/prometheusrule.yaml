@@ -48,33 +48,41 @@ spec:
           expr: |
             (
               (
-                sum by (namespace, pod, container) (
-                  container_memory_working_set_bytes{
-                    container!="",
-                    container!="POD",
-                    namespace="PLACEHOLDER_NAMESPACE"
-                  }
-                )
-                /
-                sum by (namespace, pod, container) (
-                  kube_pod_container_resource_limits{
-                    resource="memory",
-                    container!="",
-                    container!="POD",
-                    namespace="PLACEHOLDER_NAMESPACE"
-                  }
-                )
-              ) > 0.80
+                (
+                  sum by (namespace, pod, container) (
+                    container_memory_working_set_bytes{
+                      container!="",
+                      container!="POD",
+                      namespace="PLACEHOLDER_NAMESPACE"
+                    }
+                  )
+                  /
+                  sum by (namespace, pod, container) (
+                    kube_pod_container_resource_limits{
+                      resource="memory",
+                      container!="",
+                      container!="POD",
+                      namespace="PLACEHOLDER_NAMESPACE"
+                    }
+                  )
+                ) > 0.80
+              )
+              and on(namespace, pod)
+              kube_pod_labels{
+                namespace="PLACEHOLDER_NAMESPACE",
+                label_causa_ai_monitoring="true"
+              }
             )
-            * on(namespace, pod) group_left()
-            kube_pod_labels{
-              namespace="PLACEHOLDER_NAMESPACE",
-              label_causa_ai_monitoring="true"
-            }
             * on(namespace, pod) group_left(annotation_repository_url)
-            kube_pod_annotations{
-              namespace="PLACEHOLDER_NAMESPACE"
-            }
+            (
+              max by (namespace, pod, annotation_repository_url) (
+                kube_pod_annotations{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+              or on(namespace, pod)
+              max by (namespace, pod) (
+                kube_pod_labels{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+            )
           labels:
             severity: warning
             repository_url: "{{ $labels.annotation_repository_url }}"
@@ -97,20 +105,28 @@ spec:
         - alert: CausaAppOOMKilled
           expr: |
             (
-              kube_pod_container_status_last_terminated_reason{
-                reason="OOMKilled",
-                namespace="PLACEHOLDER_NAMESPACE"
-              } == 1
+              (
+                kube_pod_container_status_last_terminated_reason{
+                  reason="OOMKilled",
+                  namespace="PLACEHOLDER_NAMESPACE"
+                } == 1
+              )
+              and on(namespace, pod)
+              kube_pod_labels{
+                namespace="PLACEHOLDER_NAMESPACE",
+                label_causa_ai_monitoring="true"
+              }
             )
-            * on(namespace, pod) group_left()
-            kube_pod_labels{
-              namespace="PLACEHOLDER_NAMESPACE",
-              label_causa_ai_monitoring="true"
-            }
             * on(namespace, pod) group_left(annotation_repository_url)
-            kube_pod_annotations{
-              namespace="PLACEHOLDER_NAMESPACE"
-            }
+            (
+              max by (namespace, pod, annotation_repository_url) (
+                kube_pod_annotations{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+              or on(namespace, pod)
+              max by (namespace, pod) (
+                kube_pod_labels{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+            )
           labels:
             severity: critical
             repository_url: "{{ $labels.annotation_repository_url }}"
@@ -131,21 +147,29 @@ spec:
         - alert: CausaAppCrashLoopBackOff
           expr: |
             (
-              increase(
-                kube_pod_container_status_restarts_total{
-                  namespace="PLACEHOLDER_NAMESPACE"
-                }[10m]
-              ) > 2
+              (
+                increase(
+                  kube_pod_container_status_restarts_total{
+                    namespace="PLACEHOLDER_NAMESPACE"
+                  }[10m]
+                ) > 2
+              )
+              and on(namespace, pod)
+              kube_pod_labels{
+                namespace="PLACEHOLDER_NAMESPACE",
+                label_causa_ai_monitoring="true"
+              }
             )
-            * on(namespace, pod) group_left()
-            kube_pod_labels{
-              namespace="PLACEHOLDER_NAMESPACE",
-              label_causa_ai_monitoring="true"
-            }
             * on(namespace, pod) group_left(annotation_repository_url)
-            kube_pod_annotations{
-              namespace="PLACEHOLDER_NAMESPACE"
-            }
+            (
+              max by (namespace, pod, annotation_repository_url) (
+                kube_pod_annotations{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+              or on(namespace, pod)
+              max by (namespace, pod) (
+                kube_pod_labels{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+            )
           for: 0m
           labels:
             severity: critical
@@ -167,30 +191,38 @@ spec:
           expr: |
             (
               (
-                rate(
-                  container_cpu_cfs_throttled_periods_total{
-                    namespace="PLACEHOLDER_NAMESPACE",
-                    container!=""
-                  }[5m]
-                )
-                /
-                rate(
-                  container_cpu_cfs_periods_total{
-                    namespace="PLACEHOLDER_NAMESPACE",
-                    container!=""
-                  }[5m]
-                )
-              ) > 0.5
+                (
+                  rate(
+                    container_cpu_cfs_throttled_periods_total{
+                      namespace="PLACEHOLDER_NAMESPACE",
+                      container!=""
+                    }[5m]
+                  )
+                  /
+                  rate(
+                    container_cpu_cfs_periods_total{
+                      namespace="PLACEHOLDER_NAMESPACE",
+                      container!=""
+                    }[5m]
+                  )
+                ) > 0.5
+              )
+              and on(namespace, pod)
+              kube_pod_labels{
+                namespace="PLACEHOLDER_NAMESPACE",
+                label_causa_ai_monitoring="true"
+              }
             )
-            * on(namespace, pod) group_left()
-            kube_pod_labels{
-              namespace="PLACEHOLDER_NAMESPACE",
-              label_causa_ai_monitoring="true"
-            }
             * on(namespace, pod) group_left(annotation_repository_url)
-            kube_pod_annotations{
-              namespace="PLACEHOLDER_NAMESPACE"
-            }
+            (
+              max by (namespace, pod, annotation_repository_url) (
+                kube_pod_annotations{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+              or on(namespace, pod)
+              max by (namespace, pod) (
+                kube_pod_labels{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+            )
           for: 2m
           labels:
             severity: warning
@@ -213,21 +245,29 @@ spec:
         - alert: CausaAppFrequentRestarts
           expr: |
             (
-              increase(
-                kube_pod_container_status_restarts_total{
-                  namespace="PLACEHOLDER_NAMESPACE"
-                }[30m]
-              ) > 5
+              (
+                increase(
+                  kube_pod_container_status_restarts_total{
+                    namespace="PLACEHOLDER_NAMESPACE"
+                  }[30m]
+                ) > 5
+              )
+              and on(namespace, pod)
+              kube_pod_labels{
+                namespace="PLACEHOLDER_NAMESPACE",
+                label_causa_ai_monitoring="true"
+              }
             )
-            * on(namespace, pod) group_left()
-            kube_pod_labels{
-              namespace="PLACEHOLDER_NAMESPACE",
-              label_causa_ai_monitoring="true"
-            }
             * on(namespace, pod) group_left(annotation_repository_url)
-            kube_pod_annotations{
-              namespace="PLACEHOLDER_NAMESPACE"
-            }
+            (
+              max by (namespace, pod, annotation_repository_url) (
+                kube_pod_annotations{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+              or on(namespace, pod)
+              max by (namespace, pod) (
+                kube_pod_labels{namespace="PLACEHOLDER_NAMESPACE"}
+              )
+            )
           labels:
             severity: warning
             repository_url: "{{ $labels.annotation_repository_url }}"
