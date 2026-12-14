@@ -9,6 +9,7 @@ resources:
   - serviceaccount.yaml
   - configmap.yaml
   - secret-llm.yaml
+  - secret-tokens.yaml
   - deployment.yaml
   - service.yaml
 
