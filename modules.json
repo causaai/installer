@@ -62,6 +62,16 @@
       "depends_on": ["prometheus"]
     },
     {
+      "id": "github_mcp",
+      "name": "GitHub MCP Server",
+      "source_lib": "lib/install_github_mcp.sh",
+      "install_fn": "install_github_mcp",
+      "uninstall_fn": "uninstall_github_mcp",
+      "targets": ["kind", "openshift"],
+      "required": false,
+      "depends_on": []
+    },
+    {
       "id": "postgres",
       "name": "PostgreSQL",
       "source_lib": "lib/install_postgres.sh",

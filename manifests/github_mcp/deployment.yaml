@@ -1,0 +1,92 @@
+---
+# GitHub MCP Server — deployment
+# Namespace placeholder: PLACEHOLDER_NAMESPACE  (replaced by installer at apply time)
+#
+# Runs the official github/github-mcp-server in HTTP mode. The container image
+# defaults to "stdio", so the "http" argument below is required.
+#
+# No GitHub token is stored here. In HTTP mode the server reads the token from
+# the "Authorization: Bearer <token>" header of each request and answers 401
+# when it is missing. Every caller (agent) therefore sends its own token.
+#
+# Callers can narrow what a token may do per request with the optional headers
+# X-MCP-Toolsets, X-MCP-Tools, X-MCP-Exclude-Tools and X-MCP-Readonly.
+#
+# Not exposed outside the cluster: there is deliberately no OpenShift Route. The caller's
+# token travels in each request, and an edge-terminated Route would send it over plain
+# HTTP between the router and this pod. Callers use http://github-mcp-server:8082/mcp.
+#
+# Probe path: every path except /.well-known/oauth-protected-resource returns
+# 401 without a token, so that path is used for readiness and liveness.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-mcp-server
+  namespace: PLACEHOLDER_NAMESPACE
+  labels:
+    app: github-mcp-server
+    app.kubernetes.io/component: github-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: github-mcp-server
+  template:
+    metadata:
+      labels:
+        app: github-mcp-server
+    spec:
+      containers:
+        - name: github-mcp-server
+          image: ghcr.io/github/github-mcp-server:v2.3.0
+          args: ["http", "--port=8082"]
+          ports:
+            - containerPort: 8082
+              name: http
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /.well-known/oauth-protected-resource
+              port: 8082
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /.well-known/oauth-protected-resource
+              port: 8082
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: github-mcp-server
+  namespace: PLACEHOLDER_NAMESPACE
+  labels:
+    app: github-mcp-server
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8082
+      targetPort: 8082
+      protocol: TCP
+      name: http
+  selector:
+    app: github-mcp-server
