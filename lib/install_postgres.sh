@@ -344,7 +344,7 @@ install_postgres() {
 
     write_to_log_file "INFO" "Applying Postgres manifest..."
     if ! apply_manifest "${_PG_MANIFEST}" "${INSTALL_NAMESPACE}" \
-        "image: .*postgres.*" "${pg_image}"; then
+        "image: .*" "${pg_image}"; then
         log_error "Failed to apply Postgres manifest"
         return 1
     fi

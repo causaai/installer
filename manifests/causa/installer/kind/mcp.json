@@ -115,6 +115,30 @@
       "healthCheck": { "url": "http://github-mcp-server:8082/.well-known/oauth-protected-resource", "timeoutMs": 5000 },
       "timeoutMs": 15000,
       "description": "GitHub MCP — create and update issues, read source code, create branches and pull requests. Callers must send their own GitHub token in the Authorization header"
+    },
+    "kruize": {
+      "type": "streamable-http",
+      "url": "http://kruize-mcp-server-service:8080/mcp",
+      "headers": {},
+      "optional": true,
+      "alwaysAllow": ["getCostOptimizedRecommendations", "getPerformanceOptimizedRecommendations"],
+      "healthCheck": { "url": "http://kruize-mcp-server-service:8080/q/health/ready", "timeoutMs": 10000 },
+      "timeoutMs": 10000,
+      "description": "Kruize MCP — CPU and memory resource optimisation recommendations",
+      "tools": [
+        {
+          "name": "getCostOptimizedRecommendations",
+          "contextKey": "KRUIZE_COST_RECOMMENDATIONS",
+          "description": "Container resource-request/limit suggestions optimised for cost.",
+          "arguments": { "containerName": "${containerName}", "namespace": "${namespace}" }
+        },
+        {
+          "name": "getPerformanceOptimizedRecommendations",
+          "contextKey": "KRUIZE_PERFORMANCE_RECOMMENDATIONS",
+          "description": "Container resource-request/limit suggestions optimised for performance.",
+          "arguments": { "containerName": "${containerName}", "namespace": "${namespace}" }
+        }
+      ]
     }
   }
 }

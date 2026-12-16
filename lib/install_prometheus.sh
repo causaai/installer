@@ -203,7 +203,7 @@ kubeStateMetrics:
 # filter by label_app / label_app_kubernetes_io_name on Kind clusters.
 kube-state-metrics:
   metricLabelsAllowlist:
-    - "pods=[causa.ai/monitoring,app,app.kubernetes.io/name]"
+    - "pods=[causa.ai/monitoring,ibm.runtimes.intelligence.monitoring,app,app.kubernetes.io/name]"
 nodeExporter:
   enabled: false
 prometheusOperator:
