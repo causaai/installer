@@ -80,11 +80,13 @@ install_kruize() {
 
     if ! wait_for_deployment "kruize-db-deployment" "${INSTALL_NAMESPACE}" "${KRUIZE_DEPLOY_TIMEOUT}"; then
         log_error "Kruize database deployment failed to become ready"
+        uninstall_kruize || true
         return 1
     fi
 
     if ! wait_for_deployment "kruize" "${INSTALL_NAMESPACE}" "${KRUIZE_DEPLOY_TIMEOUT}"; then
         log_error "Kruize deployment failed to become ready"
+        uninstall_kruize || true
         return 1
     fi
 
@@ -107,9 +109,8 @@ uninstall_kruize() {
     delete_manifest "${manifest}" "${INSTALL_NAMESPACE}"
 
     # Cluster-scoped resources
-    ${KUBE_CLI} delete clusterrolebinding kruize-recommendation-updater-crb kruize-edit-ko-binding --ignore-not-found=true >>"${LOG_FILE}" 2>&1 || true
-    ${KUBE_CLI} delete clusterrole kruize-recommendation-updater kruize-edit-ko --ignore-not-found=true >>"${LOG_FILE}" 2>&1 || true
-    ${KUBE_CLI} delete pv kruize-db-pv-volume --ignore-not-found=true >>"${LOG_FILE}" 2>&1 || true
+    ${KUBE_CLI} delete clusterrolebinding "kruize-recommendation-updater-crb-${INSTALL_NAMESPACE}" "kruize-edit-ko-binding-${INSTALL_NAMESPACE}" --ignore-not-found=true >>"${LOG_FILE}" 2>&1 || true
+    ${KUBE_CLI} delete clusterrole "kruize-recommendation-updater-${INSTALL_NAMESPACE}" "kruize-edit-ko-${INSTALL_NAMESPACE}" --ignore-not-found=true >>"${LOG_FILE}" 2>&1 || true
 
     write_to_log_file "SUCCESS" "Kruize uninstalled"
     return 0

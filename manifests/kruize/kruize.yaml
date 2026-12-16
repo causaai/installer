@@ -4,31 +4,35 @@ metadata:
   name: kruize-sa
   namespace: PLACEHOLDER_NAMESPACE
 ---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kruize-db-sa
+  namespace: PLACEHOLDER_NAMESPACE
+automountServiceAccountToken: false
+---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: kruize-recommendation-updater
+  name: kruize-recommendation-updater-PLACEHOLDER_NAMESPACE
 rules:
   - apiGroups: [""]
     resources: ["pods", "customresourcedefinitions"]
-    verbs: ["*"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
   - apiGroups: ["apiextensions.k8s.io"]
     resources: ["customresourcedefinitions"]
-    verbs: ["*"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
   - apiGroups: ["autoscaling.k8s.io"]
     resources: ["verticalpodautoscalers", "verticalpodautoscalers/status", "verticalpodautoscalercheckpoints"]
-    verbs: ["*"]
-  - apiGroups: ["rbac.authorization.k8s.io"]
-    resources: ["clusterrolebindings"]
-    verbs: ["*"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["apps"]
-    resources: ["deployments"]
-    verbs: ["*"]
+    resources: ["deployments", "statefulsets", "daemonsets"]
+    verbs: ["get", "list", "watch", "update", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: kruize-recommendation-updater-crb
+  name: kruize-recommendation-updater-crb-PLACEHOLDER_NAMESPACE
 subjects:
   - kind: ServiceAccount
     name: kruize-sa
@@ -36,12 +40,12 @@ subjects:
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: kruize-recommendation-updater
+  name: kruize-recommendation-updater-PLACEHOLDER_NAMESPACE
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: kruize-edit-ko
+  name: kruize-edit-ko-PLACEHOLDER_NAMESPACE
 rules:
   - apiGroups: ["apps"]
     resources: ["deployments", "statefulsets", "daemonsets"]
@@ -56,7 +60,7 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: kruize-edit-ko-binding
+  name: kruize-edit-ko-binding-PLACEHOLDER_NAMESPACE
 subjects:
   - kind: ServiceAccount
     name: kruize-sa
@@ -64,31 +68,7 @@ subjects:
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: kruize-edit-ko
----
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-metadata:
-  name: manual
-provisioner: kubernetes.io/no-provisioner
-reclaimPolicy: Retain
-volumeBindingMode: Immediate
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: kruize-db-pv-volume
-  labels:
-    type: local
-    app: kruize-db
-spec:
-  storageClassName: manual
-  capacity:
-    storage: 1Gi
-  accessModes:
-    - ReadWriteMany
-  hostPath:
-    path: "/mnt/data"
+  name: kruize-edit-ko-PLACEHOLDER_NAMESPACE
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -98,9 +78,8 @@ metadata:
   labels:
     app: kruize-db
 spec:
-  storageClassName: manual
   accessModes:
-    - ReadWriteMany
+    - ReadWriteOnce
   resources:
     requests:
       storage: 1Gi
@@ -130,8 +109,8 @@ data:
       "k8stype": "minikube",
       "authtype": "",
       "monitoringagent": "prometheus",
-      "monitoringservice": "prometheus-kube-prometheus-prometheus",
-      "monitoringendpoint": "http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090",
+      "monitoringservice": "prometheus-operated",
+      "monitoringendpoint": "http://prometheus-operated.monitoring.svc.cluster.local:9090",
       "savetodb": "true",
       "dbdriver": "jdbc:postgresql://",
       "plots": "true",
@@ -168,9 +147,9 @@ data:
         {
           "name": "prometheus-1",
           "provider": "prometheus",
-          "serviceName": "prometheus-kube-prometheus-prometheus",
+          "serviceName": "prometheus-operated",
           "namespace": "monitoring",
-          "url": "http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090",
+          "url": "http://prometheus-operated.monitoring.svc.cluster.local:9090",
           "authentication": {
               "type": "none"
           }
@@ -195,7 +174,7 @@ spec:
       labels:
         app: kruize-db
     spec:
-      serviceAccountName: kruize-sa
+      serviceAccountName: kruize-db-sa
       containers:
         - name: kruize-db
           image: quay.io/kruizehub/postgres:15.2
@@ -208,7 +187,7 @@ spec:
             - name: POSTGRES_DB
               value: kruizeDB
             - name: PGDATA
-              value: /var/lib/pg_data
+              value: /var/lib/pgsql/data/pgdata
           resources:
             requests:
               memory: "100Mi"

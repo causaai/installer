@@ -37,9 +37,9 @@ spec:
             - name: KRUIZE_WEBHOOK_URL
               value: "http://kruize-optimizer:8080/webhook"
             - name: KRUIZE_TARGET_LABEL_LIMIT
-              value: "1"
+              value: "2"
             - name: KRUIZE_TARGET_LABELS
-              value: '{"ibm.runtimes.intelligence.monitoring": "true"}'
+              value: '{"ibm.runtimes.intelligence.monitoring": "true", "causa.ai/monitoring": "true"}'
             - name: KRUIZE_DEFAULT_METADATA_PROFILE
               value: "cluster-metadata-local-monitoring"
             - name: KRUIZE_DEFAULT_METRIC_PROFILE
