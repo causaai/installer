@@ -14,6 +14,11 @@
 # Onboarding Requirements for App Pods:
 #   1. Must have label: app=${APP_NAME}  (or app.kubernetes.io/name=${APP_NAME})
 #   2. Must have label: causa.ai/monitoring="true"
+#   3. Optional: annotation repository_url=<git repository URL>
+#      Copied onto the alert as the repository_url label. If it is missing, the
+#      alert still fires with an empty repository_url.
+#      Kind only: OpenShift's platform kube-state-metrics does not export pod
+#      annotations, so repository_url is always empty on OpenShift.
 # =============================================================================
 ---
 apiVersion: monitoring.coreos.com/v1
