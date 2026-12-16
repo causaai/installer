@@ -33,7 +33,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: quay.io/causa-ai-hub/postgres-pgvector:17
+          image: pgvector/pgvector:pg17
           ports:
             - containerPort: 5432
               name: postgres

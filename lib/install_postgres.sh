@@ -17,7 +17,7 @@ if [[ -n "${INSTALL_POSTGRES_LIB_LOADED:-}" ]]; then return 0; fi
 readonly INSTALL_POSTGRES_LIB_LOADED=1
 
 # Seconds to wait for the postgres Deployment to become Available
-POSTGRES_DEPLOY_TIMEOUT="${POSTGRES_DEPLOY_TIMEOUT:-180}"
+POSTGRES_DEPLOY_TIMEOUT="${POSTGRES_DEPLOY_TIMEOUT:-300}"
 
 # ── Shared constants ──────────────────────────────────────────────────────────
 readonly _PG_SECRET_NAME="causa-db-secrets"
