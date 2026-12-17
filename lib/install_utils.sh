@@ -326,7 +326,7 @@ wait_for_deployment() {
     local name="$1"
     local ns="${2:-${INSTALL_NAMESPACE}}"
     local timeout="${3:-300}"
-    local grace="${IMAGE_PULL_BACKOFF_GRACE:-60}"
+    local grace="${IMAGE_PULL_BACKOFF_GRACE:-180}"
     local deadline reason reasons image sel now backoff_since=0
     # Manifests label pods either `app=<name>` or `app.kubernetes.io/name=<name>`
     local selectors=("app=${name}" "app.kubernetes.io/name=${name}")
