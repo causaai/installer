@@ -117,6 +117,7 @@ The `--target` flag (default: `kind`) controls which infrastructure steps run:
 | Prometheus | Installs kube-prometheus-stack via Helm | Skipped — uses built-in UWM |
 | cert-manager | Installs from official release manifest | Must be pre-installed (validated before deploy) |
 | Alertmanager webhook | Configured via kube-prometheus-stack | Configured via UWM Secret or platform Alertmanager patch |
+| `repository_url` on alerts | Read from the pod annotation (kube-state-metrics annotation allowlist) | Always empty. Platform kube-state-metrics does not export pod annotations |
 | Jafra Ecosystem | Deployed (if images set) | Skipped — not supported |
 | Jafra MCP Server | Deployed (if image set) | Skipped — not supported |
 | PostgreSQL | Standalone Deployment + pgvector | CloudNativePG operator via OLM Subscription |
@@ -190,6 +191,8 @@ On OpenShift, `enable_monitoring.sh` handles Prometheus integration instead of i
    - **Topology B** — platform Alertmanager only (`alertmanager-main`): merges the `causa-webhook` receiver into the existing config using `python3` + PyYAML
 3. Applies a `PrometheusRule` with Causa alert definitions
 4. Applies a `NetworkPolicy` allowing Alertmanager and the OpenShift ingress router to reach Causa on port 8080
+
+**Limitation: `repository_url` is empty on OpenShift.** The Causa alert rules copy a pod's `repository_url` annotation onto the alert by joining on `kube_pod_annotations`. On Kind, the installer adds `repository_url` to the kube-state-metrics annotation allowlist (`lib/install_prometheus.sh`). On OpenShift, the metrics come from the platform's kube-state-metrics, which the cluster monitoring operator manages and which does not export pod annotations. The alerts still fire because the rules fall back to one series per pod, but the `repository_url` label is always empty.
 
 ## Causa — MCP endpoint configuration
 

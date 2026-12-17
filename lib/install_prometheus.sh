@@ -201,9 +201,13 @@ kubeStateMetrics:
 # app and app.kubernetes.io/name are also allowlisted so that per-app
 # PrometheusRule templates (templates/causa-memory-alert-template.yaml) can
 # filter by label_app / label_app_kubernetes_io_name on Kind clusters.
+# repository_url is exported as an annotation (label values cannot hold a URL);
+# the PrometheusRule joins on kube_pod_annotations to copy it onto alerts.
 kube-state-metrics:
   metricLabelsAllowlist:
     - "pods=[causa.ai/monitoring,ibm.runtimes.intelligence.monitoring,app,app.kubernetes.io/name]"
+  metricAnnotationsAllowList:
+    - "pods=[repository_url]"
 nodeExporter:
   enabled: false
 prometheusOperator:

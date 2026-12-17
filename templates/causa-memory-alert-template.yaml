@@ -14,6 +14,11 @@
 # Onboarding Requirements for App Pods:
 #   1. Must have label: app=${APP_NAME}  (or app.kubernetes.io/name=${APP_NAME})
 #   2. Must have label: causa.ai/monitoring="true"
+#   3. Optional: annotation repository_url=<git repository URL>
+#      Copied onto the alert as the repository_url label. If it is missing, the
+#      alert still fires with an empty repository_url.
+#      Kind only: OpenShift's platform kube-state-metrics does not export pod
+#      annotations, so repository_url is always empty on OpenShift.
 # =============================================================================
 ---
 apiVersion: monitoring.coreos.com/v1
@@ -31,32 +36,48 @@ spec:
     interval: 30s
     rules:
     - alert: CausaApp${APP_NAME}HighMemoryUsage
+      # repository_url enrichment mirrors manifests/prometheus/prometheusrule.yaml:
+      # deduplicated with max by(), and optional — falls back to one series per
+      # pod so the alert still fires if the annotation is missing.
       expr: |
         (
-          sum by (namespace, pod, container) (
-            container_memory_working_set_bytes{namespace="${APP_NAMESPACE}", container!="", container!="POD"}
+          (
+            sum by (namespace, pod, container) (
+              container_memory_working_set_bytes{namespace="${APP_NAMESPACE}", container!="", container!="POD"}
+            )
+            /
+            sum by (namespace, pod, container) (
+              kube_pod_container_resource_limits{namespace="${APP_NAMESPACE}", resource="memory", container!="", container!="POD"}
+            )
+          ) > ${MEMORY_THRESHOLD}
+          and on(namespace, pod) (
+            kube_pod_labels{
+              namespace="${APP_NAMESPACE}",
+              label_causa_ai_monitoring="true",
+              label_app="${APP_NAME}"
+            }
+            or
+            kube_pod_labels{
+              namespace="${APP_NAMESPACE}",
+              label_causa_ai_monitoring="true",
+              label_app_kubernetes_io_name="${APP_NAME}"
+            }
           )
-          /
-          sum by (namespace, pod, container) (
-            kube_pod_container_resource_limits{namespace="${APP_NAMESPACE}", resource="memory", container!="", container!="POD"}
+        )
+        * on(namespace, pod) group_left(annotation_repository_url)
+        (
+          max by (namespace, pod, annotation_repository_url) (
+            kube_pod_annotations{namespace="${APP_NAMESPACE}"}
           )
-        ) > ${MEMORY_THRESHOLD}
-        and on(namespace, pod) (
-          kube_pod_labels{
-            namespace="${APP_NAMESPACE}",
-            label_causa_ai_monitoring="true",
-            label_app="${APP_NAME}"
-          }
-          or
-          kube_pod_labels{
-            namespace="${APP_NAMESPACE}",
-            label_causa_ai_monitoring="true",
-            label_app_kubernetes_io_name="${APP_NAME}"
-          }
+          or on(namespace, pod)
+          max by (namespace, pod) (
+            kube_pod_labels{namespace="${APP_NAMESPACE}"}
+          )
         )
       labels:
         severity: critical
         app: ${APP_NAME}
+        repository_url: "{{ $labels.annotation_repository_url }}"
       annotations:
         summary: "Container {{ $labels.container }} in pod {{ $labels.pod }} (${APP_NAME}) is using {{ $value | humanizePercentage }} memory"
         description: |
