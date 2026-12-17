@@ -100,6 +100,36 @@
       "targets": ["kind", "openshift"],
       "required": true,
       "depends_on": ["causa_backend"]
+    },
+    {
+      "id": "kruize",
+      "name": "Kruize",
+      "source_lib": "lib/install_kruize.sh",
+      "install_fn": "install_kruize",
+      "uninstall_fn": "uninstall_kruize",
+      "targets": ["kind"],
+      "required": false,
+      "depends_on": ["prometheus"]
+    },
+    {
+      "id": "kruize_optimizer",
+      "name": "Kruize Optimizer",
+      "source_lib": "lib/install_kruize_optimizer.sh",
+      "install_fn": "install_kruize_optimizer",
+      "uninstall_fn": "uninstall_kruize_optimizer",
+      "targets": ["kind"],
+      "required": false,
+      "depends_on": ["kruize"]
+    },
+    {
+      "id": "kruize_mcp",
+      "name": "Kruize MCP Server",
+      "source_lib": "lib/install_kruize_mcp.sh",
+      "install_fn": "install_kruize_mcp",
+      "uninstall_fn": "uninstall_kruize_mcp",
+      "targets": ["kind"],
+      "required": false,
+      "depends_on": ["kruize"]
     }
   ]
 }

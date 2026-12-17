@@ -205,7 +205,7 @@ kubeStateMetrics:
 # the PrometheusRule joins on kube_pod_annotations to copy it onto alerts.
 kube-state-metrics:
   metricLabelsAllowlist:
-    - "pods=[causa.ai/monitoring,app,app.kubernetes.io/name]"
+    - "pods=[causa.ai/monitoring,ibm.runtimes.intelligence.monitoring,app,app.kubernetes.io/name]"
   metricAnnotationsAllowList:
     - "pods=[repository_url]"
 nodeExporter:

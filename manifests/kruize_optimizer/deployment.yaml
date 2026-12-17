@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kruize-optimizer
+  namespace: PLACEHOLDER_NAMESPACE
+  labels:
+    app: kruize-optimizer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kruize-optimizer
+  template:
+    metadata:
+      labels:
+        app: kruize-optimizer
+    spec:
+      containers:
+        - name: kruize-optimizer
+          image: quay.io/runtimesintelligence/kruize-optimizer:0.0.2-rc1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ENABLE_SWAGGER
+              value: "false"
+            - name: KRUIZE_URL
+              value: "http://kruize:8080"
+            - name: KRUIZE_STATE_REFRESH_INTERVAL
+              value: "60m"
+            - name: KRUIZE_BULK_SCHEDULER_INTERVAL
+              value: "15m"
+            - name: KRUIZE_BULK_SCHEDULER_STARTUP_DELAY
+              value: "1m"
+            - name: KRUIZE_BULK_MEASUREMENT_DURATION
+              value: "15min"
+            - name: KRUIZE_WEBHOOK_URL
+              value: "http://kruize-optimizer:8080/webhook"
+            - name: KRUIZE_TARGET_LABEL_LIMIT
+              value: "2"
+            - name: KRUIZE_TARGET_LABELS
+              value: '{"ibm.runtimes.intelligence.monitoring": "true", "causa.ai/monitoring": "true"}'
+            - name: KRUIZE_DEFAULT_METADATA_PROFILE
+              value: "cluster-metadata-local-monitoring"
+            - name: KRUIZE_DEFAULT_METRIC_PROFILE
+              value: "resource-optimization-local-monitoring"
+            - name: KRUIZE_DEFAULT_DATASOURCE
+              value: "prometheus-1"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kruize-optimizer
+  namespace: PLACEHOLDER_NAMESPACE
+  labels:
+    app: kruize-optimizer
+spec:
+  type: ClusterIP
+  selector:
+    app: kruize-optimizer
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

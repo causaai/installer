@@ -620,7 +620,19 @@ registry_install_all() {
                     log_error "Cannot install ${name}: dependency not installed (${unmet})"
                     exit 1
                 fi
-                log_warn "${name} skipped: dependency not installed (${unmet})"
+                local any_failed=false
+                for dep in ${unmet}; do
+                    d=$(_registry_index_of "${dep}")
+                    if [[ "${_MOD_STATUS[d]:-}" == "failed" ]]; then
+                        any_failed=true
+                        break
+                    fi
+                done
+                if [[ "${any_failed}" == "true" ]]; then
+                    log_warn "${name} skipped: dependency failed (${unmet})"
+                else
+                    write_to_log_file "INFO" "${name} skipped: dependency not installed (${unmet})"
+                fi
                 continue
             fi
             batch+=("${i}")

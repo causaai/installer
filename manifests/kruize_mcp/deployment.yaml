@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kruize-mcp-server
+  namespace: PLACEHOLDER_NAMESPACE
+  labels:
+    app: kruize-mcp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kruize-mcp-server
+  template:
+    metadata:
+      labels:
+        app: kruize-mcp-server
+    spec:
+      containers:
+        - name: kruize-mcp-server
+          image: quay.io/runtimesintelligence/kruize-mcp-server:0.0.1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KRUIZE_URL
+              value: "http://kruize:8080"
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kruize-mcp-server-service
+  namespace: PLACEHOLDER_NAMESPACE
+  labels:
+    app: kruize-mcp-server
+spec:
+  type: ClusterIP
+  selector:
+    app: kruize-mcp-server
+  ports:
+    - name: kruize-mcp-server-port
+      port: 8080
+      targetPort: 8080

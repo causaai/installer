@@ -62,7 +62,8 @@ export INSTALL_TARGET
 # Behaviour flags
 DRY_RUN="${DRY_RUN:-false}"
 TERMINATE="${TERMINATE:-false}"
-export DRY_RUN TERMINATE
+INSTALL_KRUIZE="${INSTALL_KRUIZE:-false}"
+export DRY_RUN TERMINATE INSTALL_KRUIZE
 
 # Kind cluster settings (consumed by lib/install_kind_cluster.sh)
 KIND_CLUSTER_NAME="${KIND_CLUSTER_NAME:-causa-rca}"
@@ -430,6 +431,7 @@ show_usage() {
     echo "    -t, --terminate               Uninstall all components"
     echo "    --delete-cluster              Also delete the Kind cluster when terminating"
     echo "    --dry-run                     Validate without making changes"
+    echo "    --kruize, --install-kruize    Install Kruize, Kruize Optimizer, and Kruize MCP Server (kind only)"
     echo "    -h, --help                    Display this help message"
     echo ""
     echo "KIND CLUSTER OPTIONS:"
@@ -448,6 +450,7 @@ show_usage() {
     echo "    TERMINATE=true                Uninstall mode"
     echo "    PROMETHEUS_NAMESPACE=NAME     Namespace for kube-prometheus-stack (default: monitoring)"
     echo "    DELETE_CLUSTER=true           Delete cluster on --terminate"
+    echo "    INSTALL_KRUIZE=true           Install Kruize components (kind only)"
     echo "    CAUSA_MCP_QUARKUS_METRICS_BASE_URL=URL"
     echo "                                  Base URL of the Quarkus app under analysis"
     echo "                                  (e.g. http://my-app.default.svc.cluster.local:8080)"
@@ -503,6 +506,8 @@ parse_arguments() {
             --registry-port)
                 [[ -z "${2:-}" ]] && { log_error "Value required for --registry-port"; show_usage; exit 2; }
                 KIND_REGISTRY_PORT="$2"; shift 2 ;;
+            --kruize|--install-kruize|--with-kruize)
+                INSTALL_KRUIZE="true"; export INSTALL_KRUIZE; shift ;;
             -h|--help)
                 show_usage; exit 0 ;;
             *)
